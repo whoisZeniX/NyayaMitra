@@ -1,10 +1,14 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
 export async function POST(request) {
   try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json({ error: "API Key is missing on the server. Please add GEMINI_API_KEY to your Render Dashboard Environment Variables." }, { status: 500 });
+    }
+    const genAI = new GoogleGenerativeAI(apiKey);
+
     const { text, language } = await request.json();
 
     if (!text || text.trim().length < 20) {
