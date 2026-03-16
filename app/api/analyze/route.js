@@ -53,7 +53,8 @@ ${text}`;
     try {
       result = await model.generateContent(prompt);
     } catch (apiErr) {
-      console.warn("2.5-flash failed, trying 1.5-flash...", apiErr.message);
+      console.warn("2.5-flash failed:", apiErr.message);
+      console.log("Attempting fallback to 1.5-flash...");
       const backupModel = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
       result = await backupModel.generateContent(prompt);
     }
@@ -66,7 +67,8 @@ ${text}`;
     return NextResponse.json(analysis);
 
   } catch (err) {
-    console.error("Analyze error:", err);
-    return NextResponse.json({ error: "Analysis failed: " + (err.message || "Unknown error") + ". Please try clicking Analyze again!" }, { status: 500 });
+    console.error("FINAL Analyze error:", err);
+    // Return a very explicit raw string error message inside the error object
+    return NextResponse.json({ error: err.message || "Unknown API failure" }, { status: 500 });
   }
 }
