@@ -49,7 +49,15 @@ Rules:
 DOCUMENT:
 ${text}`;
 
-    const result = await model.generateContent(prompt);
+    let result;
+    try {
+      result = await model.generateContent(prompt);
+    } catch (apiErr) {
+      console.warn("2.5-flash failed, trying 1.5-flash...", apiErr.message);
+      const backupModel = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+      result = await backupModel.generateContent(prompt);
+    }
+
     let raw = result.response.text().trim();
 
     if (raw.startsWith("```")) raw = raw.replace(/^```[a-z]*\n?/, "").replace(/```$/, "").trim();
@@ -59,6 +67,6 @@ ${text}`;
 
   } catch (err) {
     console.error("Analyze error:", err);
-    return NextResponse.json({ error: "Analysis failed. Check your GEMINI_API_KEY in .env.local and try again." }, { status: 500 });
+    return NextResponse.json({ error: "Analysis failed: " + (err.message || "Unknown error") + ". Please try clicking Analyze again!" }, { status: 500 });
   }
 }

@@ -32,11 +32,19 @@ Write a ready-to-send professional letter that:
 
 Return ONLY the letter text — no JSON, no markdown.`;
 
-        const result = await model.generateContent(prompt);
+        let result;
+        try {
+            result = await model.generateContent(prompt);
+        } catch (apiErr) {
+            console.warn("2.5-flash failed for response gen, trying 1.5-flash...", apiErr.message);
+            const backupModel = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+            result = await backupModel.generateContent(prompt);
+        }
+
         return NextResponse.json({ response: result.response.text() });
 
     } catch (err) {
         console.error("Generate response error:", err);
-        return NextResponse.json({ error: "Failed to generate response letter." }, { status: 500 });
+        return NextResponse.json({ error: "Failed to generate response letter: " + err.message }, { status: 500 });
     }
 }
